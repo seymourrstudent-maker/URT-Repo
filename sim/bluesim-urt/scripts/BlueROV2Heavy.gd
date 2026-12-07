@@ -20,6 +20,12 @@ onready var ljoint = get_tree().get_root().find_node("ljoint", true, false)
 onready var rjoint = get_tree().get_root().find_node("rjoint", true, false)
 onready var wait_SITL = Globals.wait_SITL
 
+# Our three ROV cameras (see sim/urdt-rov/cameras.json). C cycles through them and the chase view.
+onready var rov_cams = [$FrontCam, $DownCam, $ArmCam]
+const CAM_NAMES = ["Front camera", "Down camera", "Arm camera", "Chase view"]
+var cam_index = 0
+const FRONT_TILT_MAX = 30.0  # degrees down, per the camera spec
+
 
 func connect_fmd_in():
 	if interface.listen(9002) != OK:
@@ -139,7 +145,7 @@ func _ready():
 		calculate_motors_matrix()
 		return
 	if Globals.active_vehicle == "bluerovheavy":
-		$Camera.set_current(true)
+		show_camera(0)
 	_initial_position = get_global_transform().origin
 	set_physics_process(true)
 	if typeof(Globals.active_vehicle) == TYPE_STRING and Globals.active_vehicle == "bluerovheavy":
@@ -193,7 +199,7 @@ func actuate_servo(id, percentage):
 		7:
 			self.add_force_local($t8.transform.basis*Vector3(force,0,0), $t8.translation)
 		8:
-			$Camera.rotation_degrees.x = -45 + 90 * percentage
+			$FrontCam.rotation_degrees.x = -FRONT_TILT_MAX * percentage
 		9:
 			percentage -= 0.1
 			$light1.light_energy = percentage * 5
@@ -252,10 +258,7 @@ func _unhandled_input(event):
 			mode = RigidBody.MODE_STATIC
 
 		if event.pressed and event.is_action("camera_switch"):
-			if $Camera.is_current():
-				$Camera.clear_current(true)
-			else:
-				$Camera.set_current(true)
+			show_camera((cam_index + 1) % CAM_NAMES.size())
 
 	if event.is_action("lights_up"):
 		var percentage = min(max(0, $light1.light_energy + 0.1), 5)
@@ -302,9 +305,9 @@ func process_keys():
 		self.add_torque(self.transform.basis.xform(Vector3(0, -20, 0)))
 
 	if Input.is_action_pressed("camera_up"):
-		$Camera.rotation_degrees.x = min($Camera.rotation_degrees.x + 0.1, 45)
+		$FrontCam.rotation_degrees.x = min($FrontCam.rotation_degrees.x + 0.1, 0)
 	elif Input.is_action_pressed("camera_down"):
-		$Camera.rotation_degrees.x = max($Camera.rotation_degrees.x - 0.1, -45)
+		$FrontCam.rotation_degrees.x = max($FrontCam.rotation_degrees.x - 0.1, -FRONT_TILT_MAX)
 
 	if Input.is_action_pressed("gripper_open"):
 		ljoint.set_param(6, 1)
@@ -315,3 +318,16 @@ func process_keys():
 	else:
 		ljoint.set_param(6, 0)
 		rjoint.set_param(6, 0)
+
+
+func show_camera(index):
+	# 0-2 = our ROV cameras, 3 = the level's chase camera.
+	cam_index = index
+	if index < rov_cams.size():
+		rov_cams[index].set_current(true)
+	else:
+		for cam in rov_cams + [$Camera]:
+			if cam.is_current():
+				cam.clear_current(true)
+	OS.set_window_title("BlueSim - %s (C to switch)" % CAM_NAMES[index])
+	print("Camera: ", CAM_NAMES[index])
