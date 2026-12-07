@@ -42,6 +42,16 @@ Tested Dec 7, 2026 on Windows 11 with WSL Ubuntu 24.04.
 4. **Start the sim**: `Godot_v3.2.3-stable_win64.exe --path <URT-Repo>/sim/bluesim-urt`. The first launch downloads a few ArduSub files; wait for "SITL is running", then click **POOL**. If Windows asks about the firewall, click **Allow**.
 5. **Open QGroundControl.** It connects by itself (UDP 14550) and shows "Ready To Fly". Arm and drive with a gamepad.
 
+### Cameras in the sim
+
+Press **C** to cycle: **Front → Down → Arm → Chase view**. The window title shows which one is on.
+
+- **FrontCam**: front center, 82° view, tilts 0–30° down (keys 5/6, or the camera tilt from QGroundControl). Starts at 15°.
+- **DownCam**: bottom center, looking straight down.
+- **ArmCam**: below the frame beside the gripper, about 0.5 m behind the claw, looking along it.
+
+They are on the stock BlueROV2 Heavy body for now (the sim's model is about twice the real BlueROV size), so positions are approximate. Move them to match `cameras.json` once our own chassis is in the sim. The old in-dome camera (`Camera`) is kept in the scene but no longer used.
+
 Scripts (for autonomy tests) can talk MAVLink to ArduSub on **TCP 127.0.0.1:5762** with system ID 255.
 
 **Gotchas we hit:**
