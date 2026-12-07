@@ -28,9 +28,26 @@ Its "BlueRov2 Heavy" vehicle already has **8 thrusters** in the vectored 6-DOF l
    - Task 2.4 docking: drive in using the AprilTag seen from the port's upward camera.
    - Pilot practice with the real topside controls and 3 camera feeds.
 
-## Running bluesim-urt today
+## Running the sim (Windows + WSL Ubuntu)
 
-See `../bluesim-urt/README.md`. Short version: open the folder in Godot 3.2.3, run it, start ArduSub SITL with `sim_vehicle.py -v ArduSub -f vectored_6dof --model=JSON`, then connect QGroundControl to TCP 127.0.0.1:5760.
+Tested Dec 7, 2026 on Windows 11 with WSL Ubuntu 24.04.
+
+1. **Godot 3.2.3** (exactly this version): download `Godot_v3.2.3-stable_win64.exe.zip` from the Godot GitHub releases and unzip it anywhere.
+2. **QGroundControl**: install from qgroundcontrol.com.
+3. **Start ArduSub** in a WSL terminal:
+   ```
+   bash "/mnt/c/<path to URT-Repo>/sim/urdt-rov/tools/start_sitl.sh"
+   ```
+   The first run downloads ArduSub 4.5.7 SITL (no sudo needed). Leave this terminal open.
+4. **Start the sim**: `Godot_v3.2.3-stable_win64.exe --path <URT-Repo>/sim/bluesim-urt`. The first launch downloads a few ArduSub files; wait for "SITL is running", then click **POOL**. If Windows asks about the firewall, click **Allow**.
+5. **Open QGroundControl.** It connects by itself (UDP 14550) and shows "Ready To Fly". Arm and drive with a gamepad.
+
+Scripts (for autonomy tests) can talk MAVLink to ArduSub on **TCP 127.0.0.1:5762** with system ID 255.
+
+**Gotchas we hit:**
+- Use ArduSub **4.5.x**. Newer builds (4.7, master) send thruster values the sim can't use.
+- `heavy.params` needs `MOT_PWM_MIN 1100` / `MOT_PWM_MAX 1900` (already set). With 0/0 the ROV barely moves.
+- Don't put QGroundControl on TCP 5760: ArduSub SITL shuts down when the client on its first port disconnects.
 
 ## Still to confirm
 
