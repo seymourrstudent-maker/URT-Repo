@@ -1,0 +1,36 @@
+{
+  "_about": "Camera setup for our ROV in the simulator. Taken from the Computing Division's Camera Specifications (Dec 7, 2026). Positions are first guesses until Mechanical places the mounts; update them from the final CAD.",
+  "_frame": "Origin at the centre of the chassis. +x forward, +y left, +z up. Metres and degrees. tilt_deg is downward pitch from level.",
+  "camera_model": {
+    "name": "DeepWater exploreHD",
+    "resolution": [1920, 1080],
+    "fps": 30,
+    "horizontal_fov_deg_in_water": 82,
+    "min_focus_m": 0.25,
+    "note": "Fisheye lens. Use 82 degrees horizontal FOV for the Godot Camera node (set keep_aspect to width)."
+  },
+  "cameras": [
+    {
+      "name": "front",
+      "use": "Piloting; sees the claw tips and the area ahead",
+      "position_m": [0.22, 0.0, 0.05],
+      "tilt_deg": 15,
+      "tilt_range_deg": [0, 30],
+      "status": "estimate"
+    },
+    {
+      "name": "down",
+      "use": "Landing in squares, placing items, seagrass grid",
+      "position_m": [0.0, 0.0, -0.12],
+      "tilt_deg": 90,
+      "status": "estimate"
+    },
+    {
+      "name": "arm",
+      "use": "Gripper view; lens at least 0.25 m behind the claw",
+      "position_m": [0.0, 0.08, -0.06],
+      "tilt_deg": 5,
+      "status": "estimate"
+    }
+  ]
+}
