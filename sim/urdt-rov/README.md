@@ -44,10 +44,10 @@ Tested Dec 7, 2026 on Windows 11 with WSL Ubuntu 24.04.
 
 ### Cameras in the sim
 
-Press **C** to cycle: **Front → Down → Arm → Chase view**. The window title shows which one is on.
+Press **C** to cycle: **Front → Down → Arm → Chase view**. A label at the top of the screen (and the window title) shows the camera number, name and use. In Chase view the ROV shows guide arrows: red X forward, green Y left, blue Z up, and a yellow arrow along each camera’s view.
 
 - **FrontCam**: front center, 82° view, tilts 0–30° down (keys 5/6, or the camera tilt from QGroundControl). Starts at 15°.
-- **DownCam**: bottom center, looking straight down.
+- **DownCam**: bottom center, looking down and leaned 15° forward (top of the picture is ahead of the ROV).
 - **ArmCam**: below the frame beside the gripper, about 0.5 m behind the claw, looking along it.
 
 They are on the stock BlueROV2 Heavy body for now (the sim's model is about twice the real BlueROV size), so positions are approximate. Move them to match `cameras.json` once our own chassis is in the sim. The old in-dome camera (`Camera`) is kept in the scene but no longer used.

@@ -19,7 +19,10 @@ const FLOOR = SURFACE - DEPTH           # flat bottom (OPER-005)
 const POOL_X = 12.5                     # half length (assumed 25 m)
 const POOL_Z = 7.5                      # half width  (assumed 15 m)
 const DECK = SURFACE + 0.05             # water at deck level (OPER-006)
-const ROV_START = Vector3(0, SURFACE - 0.3, -6.3)
+# The ROV starts at the surface in the north-west corner, facing south across the
+# pool toward Task 1.1. Its 14.7 m tether trails south, so starting by the north
+# wall keeps the whole tether inside the 15 m wide pool.
+const ROV_START = Vector3(-10.0, SURFACE - 0.3, 7.0)
 
 # Pipe radii (outside diameter / 2), meters.
 const P05 = 0.0107   # 1/2" PVC
@@ -246,14 +249,20 @@ func _place_rov():
 	if rov == null:
 		push_warning("mate2027: BlueRov not found, ROV left at origin")
 		return
+	# Move the ROV and its tether together (no turning: rotating them breaks
+	# the tether joints and drags the ROV to the floor).
 	var delta = ROV_START - rov.global_transform.origin
 	rov.global_transform.origin = ROV_START
 	if "_initial_position" in rov:
-		rov._initial_position = ROV_START   # so R resets here
-	# The tether is built from the ROV's start point; move it along.
+		rov._initial_position = rov.translation   # so R resets here
 	var tether = root.find_node("theter", true, false)
 	if tether:
 		tether.global_translate(delta)
+	# Start the free-fly "Chase view" camera beside the ROV, just under the
+	# surface and off its front-right, looking back at it.
+	var free_cam = root.find_node("playerCamera", true, false)
+	if free_cam:
+		free_cam.look_at_from_position(ROV_START + Vector3(2.2, -0.5, -1.6), ROV_START, Vector3.UP)
 	# The demo buoy in scene.tscn would sit inside the deck here; remove it.
 	for n in ["ConeTwistJoint", "pino", "boia"]:
 		var node = root.find_node(n, true, false)
