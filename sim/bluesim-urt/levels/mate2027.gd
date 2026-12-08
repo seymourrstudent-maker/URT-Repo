@@ -258,6 +258,11 @@ func _place_rov():
 	var tether = root.find_node("theter", true, false)
 	if tether:
 		tether.global_translate(delta)
+	# The gripper jaws and their hinge joints are siblings of the ROV body,
+	# not children, so move them too or the claw is left at the old origin.
+	for part in rov.get_parent().get_children():
+		if part != rov and part is Spatial:
+			part.global_translate(delta)
 	# Start the free-fly "Chase view" camera beside the ROV, just under the
 	# surface and off its front-right, looking back at it.
 	var free_cam = root.find_node("playerCamera", true, false)
