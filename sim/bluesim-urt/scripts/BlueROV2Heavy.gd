@@ -33,6 +33,7 @@ const CAM_HINTS = [
 ]
 var cam_badge  # Label in the top-centre of the screen
 const FRONT_TILT_MAX = 30.0  # degrees down, per the camera spec
+var _last_tilt_out = -1.0  # last camera tilt value from ArduSub (0-1)
 
 
 func connect_fmd_in():
@@ -187,7 +188,9 @@ func add_force_local(force: Vector3, pos: Vector3):
 
 
 func actuate_servo(id, percentage):
-	if percentage == 0:
+	# PWM below 1000 us (e.g. 0 = output not configured/disabled) gives a
+	# negative value; ignore it. It used to tilt the front camera 30 deg UP.
+	if percentage <= 0 or percentage > 1:
 		return
 
 	var force = (percentage - 0.5) * 2 * -THRUST
@@ -209,7 +212,11 @@ func actuate_servo(id, percentage):
 		7:
 			self.add_force_local($t8.transform.basis*Vector3(force,0,0), $t8.translation)
 		8:
-			$FrontCam.rotation_degrees.x = -FRONT_TILT_MAX * percentage
+			# Follow ArduSub's camera tilt only when it changes, so keys 5/6
+			# aren't overwritten by the same value every packet.
+			if percentage != _last_tilt_out:
+				_last_tilt_out = percentage
+				$FrontCam.rotation_degrees.x = -FRONT_TILT_MAX * percentage
 		9:
 			percentage -= 0.1
 			$light1.light_energy = percentage * 5
