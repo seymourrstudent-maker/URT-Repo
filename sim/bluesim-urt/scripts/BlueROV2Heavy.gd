@@ -24,6 +24,14 @@ onready var wait_SITL = Globals.wait_SITL
 onready var rov_cams = [$FrontCam, $DownCam, $ArmCam]
 const CAM_NAMES = ["Front camera", "Down camera", "Arm camera", "Chase view"]
 var cam_index = 0
+# Shown under the camera name so the pilot knows what each view is for.
+const CAM_HINTS = [
+	"Piloting - tilt with 5/6",
+	"Looks down, leaned 15 deg forward - top of screen is ahead",
+	"Gripper view",
+	"Outside view of the ROV",
+]
+var cam_badge  # Label in the top-centre of the screen
 const FRONT_TILT_MAX = 30.0  # degrees down, per the camera spec
 
 
@@ -145,6 +153,7 @@ func _ready():
 		calculate_motors_matrix()
 		return
 	if Globals.active_vehicle == "bluerovheavy":
+		_make_cam_badge()
 		show_camera(0)
 	_initial_position = get_global_transform().origin
 	set_physics_process(true)
@@ -330,4 +339,32 @@ func show_camera(index):
 			if cam.is_current():
 				cam.clear_current(true)
 	OS.set_window_title("BlueSim - %s (C to switch)" % CAM_NAMES[index])
+	if cam_badge:
+		cam_badge.text = "CAM %d/%d  %s" % [index + 1, CAM_NAMES.size(), CAM_NAMES[index].to_upper()]
+		cam_badge.text += "\n%s   [C] next" % [
+			CAM_HINTS[index]]
 	print("Camera: ", CAM_NAMES[index])
+
+
+func _make_cam_badge():
+	# On-screen camera name and number, drawn over whichever camera is active.
+	var layer = CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	cam_badge = Label.new()
+	cam_badge.align = Label.ALIGN_CENTER
+	cam_badge.anchor_left = 0.5
+	cam_badge.anchor_right = 0.5
+	cam_badge.margin_left = -260
+	cam_badge.margin_right = 260
+	cam_badge.margin_top = 8
+	var box = StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0.55)
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 12
+	box.content_margin_right = 12
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	cam_badge.add_stylebox_override("normal", box)
+	cam_badge.add_color_override("font_color", Color(1, 1, 1))
+	layer.add_child(cam_badge)
