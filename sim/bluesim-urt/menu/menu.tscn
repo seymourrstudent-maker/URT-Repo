@@ -146,6 +146,11 @@ func _on_poolLevel_pressed():
 	Globals.active_level = \"res://levels/pool.tscn\"
 	SceneLoader.goto_scene(\"res://levels/baselevel.tscn\")
 
+func _on_mateLevel_pressed():
+	Globals.active_vehicle = \"bluerovheavy\"
+	Globals.active_level = \"res://levels/mate2027.tscn\"
+	SceneLoader.goto_scene(\"res://levels/baselevel.tscn\")
+
 func _on_CheckBox_toggled(button_pressed):
 	Globals.wait_SITL = button_pressed
 
@@ -267,6 +272,13 @@ margin_bottom = 51.0
 custom_fonts/font = ExtResource( 1 )
 text = "Pool"
 
+[node name="mateLevel" type="Button" parent="HBoxContainer/Menu/Buttons"]
+margin_top = 55.0
+margin_right = 375.0
+margin_bottom = 106.0
+custom_fonts/font = ExtResource( 1 )
+text = "MATE 2027 Pool"
+
 [node name="customLevel" type="Button" parent="HBoxContainer/Menu/Buttons"]
 visible = false
 margin_top = 55.0
@@ -293,5 +305,6 @@ __meta__ = {
 }
 
 [connection signal="pressed" from="HBoxContainer/Menu/Buttons/poolLevel" to="." method="_on_poolLevel_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Buttons/mateLevel" to="." method="_on_mateLevel_pressed"]
 [connection signal="pressed" from="HBoxContainer/Menu/Buttons/customLevel" to="." method="_on_customLevel_pressed"]
 [connection signal="toggled" from="HBoxContainer/Menu/CheckBox" to="." method="_on_CheckBox_toggled"]
