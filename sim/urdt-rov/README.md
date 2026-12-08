@@ -44,7 +44,7 @@ Tested Dec 7, 2026 on Windows 11 with WSL Ubuntu 24.04.
 
 ### Cameras in the sim
 
-Press **C** to cycle: **Front → Down → Arm → Chase view**. A label at the top of the screen (and the window title) shows the camera number, name and use. In Chase view the ROV shows guide arrows: red X forward, green Y left, blue Z up, and a yellow arrow along each camera’s view.
+Press **C** to cycle: **Front → Down → Arm → Chase view**. A label at the bottom of the screen (and the window title) shows the camera number, name and use. In the top-right corner view and in Chase view the ROV shows guide arrows: red X forward, green Y left, blue Z up, and a yellow arrow along each camera’s view.
 
 - **FrontCam**: front center, 82° view, tilts 0–30° down (keys 5/6, or the camera tilt from QGroundControl). Starts at 15°.
 - **DownCam**: bottom center, looking down and leaned 15° forward (top of the picture is ahead of the ROV).

@@ -87,10 +87,13 @@ func update_fog():
 		for camera in cameras:
 			depth = camera.global_transform.origin.y - surface_altitude
 			camera.environment = surface_env if depth > 0 else underwater_env
+			# Layer 4 (value 8) holds the ROV guide arrows: third-person
+			# cameras see it, the ROV's own feeds (group "rov_feed") don't.
+			var guides = 0 if camera.is_in_group("rov_feed") else 8
 			if depth > 0:
-				camera.cull_mask = 3
+				camera.cull_mask = 3 | guides
 			else:
-				camera.cull_mask = 5
+				camera.cull_mask = 5 | guides
 
 
 func _process(_delta):

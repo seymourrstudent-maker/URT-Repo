@@ -31,7 +31,7 @@ const CAM_HINTS = [
 	"Gripper view",
 	"Arrows: red X forward, green Y left, blue Z up, yellow = cameras",
 ]
-var cam_badge  # Label in the top-centre of the screen
+var cam_badge  # Label at the bottom-centre of the screen
 const FRONT_TILT_MAX = 30.0  # degrees down, per the camera spec
 var _last_tilt_out = -1.0  # last camera tilt value from ArduSub (0-1)
 
@@ -351,8 +351,6 @@ func show_camera(index):
 		cam_badge.text = "CAM %d/%d  %s" % [index + 1, CAM_NAMES.size(), CAM_NAMES[index].to_upper()]
 		cam_badge.text += "\n%s   [C] next" % [
 			CAM_HINTS[index]]
-	for arrow in guide_arrows:
-		arrow.visible = index >= rov_cams.size()
 	print("Camera: ", CAM_NAMES[index])
 
 
@@ -363,11 +361,15 @@ func _make_cam_badge():
 	add_child(layer)
 	cam_badge = Label.new()
 	cam_badge.align = Label.ALIGN_CENTER
+	# Bottom-centre: the top-right quarter holds the third-person view.
 	cam_badge.anchor_left = 0.5
 	cam_badge.anchor_right = 0.5
+	cam_badge.anchor_top = 1.0
+	cam_badge.anchor_bottom = 1.0
 	cam_badge.margin_left = -260
 	cam_badge.margin_right = 260
-	cam_badge.margin_top = 8
+	cam_badge.margin_top = -56
+	cam_badge.margin_bottom = -8
 	var box = StyleBoxFlat.new()
 	box.bg_color = Color(0, 0, 0, 0.55)
 	box.set_corner_radius_all(6)
@@ -380,8 +382,10 @@ func _make_cam_badge():
 	layer.add_child(cam_badge)
 
 
-# Guide arrows (body axes + camera directions). Shown only in Chase view so
-# the ROV's own camera feeds stay clean.
+# Guide arrows (body axes + camera directions) live on their own render
+# layer. The ROV's cameras skip that layer, so the arrows show in the
+# third-person views (corner view and Chase view) but not in the camera feeds.
+const GUIDE_LAYER = 8  # layer 4; environment.gd keeps it off "rov_feed" cameras
 var guide_arrows = []
 
 
@@ -395,6 +399,8 @@ func _make_axis_arrows():
 	# so the front arrow follows the camera tilt.
 	for cam in rov_cams:
 		_add_arrow(cam, Vector3.ZERO, Vector3(0, 0, -1), 0.45, Color(1, 0.9, 0.1))
+		cam.add_to_group("rov_feed")
+		cam.cull_mask = cam.cull_mask & ~GUIDE_LAYER
 
 
 func _add_arrow(parent, origin, direction, length, color):
@@ -404,7 +410,6 @@ func _add_arrow(parent, origin, direction, length, color):
 	mat.albedo_color = color
 	var pivot = Spatial.new()
 	pivot.transform = Transform(_basis_y_along(direction), origin)
-	pivot.visible = cam_index >= rov_cams.size()
 	parent.add_child(pivot)
 	guide_arrows.append(pivot)
 	var head = length * 0.22
@@ -423,6 +428,7 @@ func _add_arrow(parent, origin, direction, length, color):
 	for part in [shaft, tip]:
 		part.material_override = mat
 		part.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		part.layers = GUIDE_LAYER
 		pivot.add_child(part)
 
 

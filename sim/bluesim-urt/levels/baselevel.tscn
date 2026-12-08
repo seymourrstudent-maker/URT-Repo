@@ -487,10 +487,9 @@ __meta__ = {
 
 [node name="ViewportGlobal" type="ViewportContainer" parent="."]
 pause_mode = 2
-anchor_left = 1.0
+anchor_left = 0.68
 anchor_right = 1.0
-margin_left = -362.0
-margin_bottom = 248.0
+anchor_bottom = 0.32
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
@@ -501,7 +500,7 @@ __meta__ = {
 }
 
 [node name="Viewport" type="Viewport" parent="ViewportGlobal"]
-size = Vector2( 362, 248 )
+size = Vector2( 512, 300 )
 handle_input_locally = false
 render_target_update_mode = 3
 shadow_atlas_size = 512
