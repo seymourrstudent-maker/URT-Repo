@@ -19,8 +19,8 @@ const FLOOR = SURFACE - DEPTH           # flat bottom (OPER-005)
 const POOL_X = 12.5                     # half length (assumed 25 m)
 const POOL_Z = 7.5                      # half width  (assumed 15 m)
 const DECK = SURFACE + 0.05             # water at deck level (OPER-006)
-# The ROV starts at the surface in the north-west corner, facing east down the
-# pool. Its 14.7 m tether trails south from its side, so starting by the north
+# The ROV starts at the surface in the north-west corner, facing south across the
+# pool toward Task 1.1. Its 14.7 m tether trails south, so starting by the north
 # wall keeps the whole tether inside the 15 m wide pool.
 const ROV_START = Vector3(-10.0, SURFACE - 0.3, 7.0)
 

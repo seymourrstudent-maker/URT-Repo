@@ -53,7 +53,7 @@ Pick **MATE 2027 Pool** in the menu. Built in `levels/mate2027.gd` from the
 - Depth 5.18 m (World Championship pool), flat bottom (OPER-005), water at deck level (OPER-006).
 - Stand-in props with manual sizes and colors for Tasks 1.1, 1.3, 2.1, 2.2, 2.4 and 2.5;
   items that start on the deck (crate, payload with AprilTag 36h11 id 0, SGANT, new panel,
-  seedlings, crab trap, tool) sit on the south deck. The ROV starts at the surface in the north-west corner, facing east; its tether trails south across the pool.
+  seedlings, crab trap, tool) sit on the south deck. The ROV starts at the surface in the north-west corner, facing south toward Task 1.1; its tether trails across the pool.
 
 Assumptions (the manual doesn't say): 25 m x 15 m footprint and where each prop sits.
 The manual only fixes a few spacings (generator and red square within 1 m of the orange
