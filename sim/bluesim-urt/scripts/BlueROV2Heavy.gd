@@ -29,7 +29,7 @@ const CAM_HINTS = [
 	"Piloting - tilt with 5/6",
 	"Looks down, leaned 15 deg forward - top of screen is ahead",
 	"Gripper view",
-	"Outside view of the ROV",
+	"Arrows: red X forward, green Y left, blue Z up, yellow = cameras",
 ]
 var cam_badge  # Label in the top-centre of the screen
 const FRONT_TILT_MAX = 30.0  # degrees down, per the camera spec
@@ -154,6 +154,7 @@ func _ready():
 		return
 	if Globals.active_vehicle == "bluerovheavy":
 		_make_cam_badge()
+		_make_axis_arrows()
 		show_camera(0)
 	_initial_position = get_global_transform().origin
 	set_physics_process(true)
@@ -343,6 +344,8 @@ func show_camera(index):
 		cam_badge.text = "CAM %d/%d  %s" % [index + 1, CAM_NAMES.size(), CAM_NAMES[index].to_upper()]
 		cam_badge.text += "\n%s   [C] next" % [
 			CAM_HINTS[index]]
+	for arrow in guide_arrows:
+		arrow.visible = index >= rov_cams.size()
 	print("Camera: ", CAM_NAMES[index])
 
 
@@ -368,3 +371,58 @@ func _make_cam_badge():
 	cam_badge.add_stylebox_override("normal", box)
 	cam_badge.add_color_override("font_color", Color(1, 1, 1))
 	layer.add_child(cam_badge)
+
+
+# Guide arrows (body axes + camera directions). Shown only in Chase view so
+# the ROV's own camera feeds stay clean.
+var guide_arrows = []
+
+
+func _make_axis_arrows():
+	# Body axes in our ROV frame (sim/urdt-rov/cameras.json): +X forward,
+	# +Y left, +Z up. In this model forward is local +z, left is +x, up is +y.
+	_add_arrow(self, Vector3.ZERO, Vector3(0, 0, 1), 0.7, Color(1, 0.15, 0.15))   # X forward
+	_add_arrow(self, Vector3.ZERO, Vector3(1, 0, 0), 0.5, Color(0.2, 1, 0.2))     # Y left
+	_add_arrow(self, Vector3.ZERO, Vector3(0, 1, 0), 0.5, Color(0.25, 0.45, 1))   # Z up
+	# One arrow per camera along its view direction; children of the camera,
+	# so the front arrow follows the camera tilt.
+	for cam in rov_cams:
+		_add_arrow(cam, Vector3.ZERO, Vector3(0, 0, -1), 0.45, Color(1, 0.9, 0.1))
+
+
+func _add_arrow(parent, origin, direction, length, color):
+	var mat = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.flags_no_depth_test = true   # visible through the hull
+	mat.albedo_color = color
+	var pivot = Spatial.new()
+	pivot.transform = Transform(_basis_y_along(direction), origin)
+	pivot.visible = cam_index >= rov_cams.size()
+	parent.add_child(pivot)
+	guide_arrows.append(pivot)
+	var head = length * 0.22
+	var shaft = MeshInstance.new()
+	shaft.mesh = CylinderMesh.new()
+	shaft.mesh.top_radius = 0.012
+	shaft.mesh.bottom_radius = 0.012
+	shaft.mesh.height = length - head
+	shaft.translation = Vector3(0, (length - head) / 2.0, 0)
+	var tip = MeshInstance.new()
+	tip.mesh = CylinderMesh.new()
+	tip.mesh.top_radius = 0.0
+	tip.mesh.bottom_radius = 0.035
+	tip.mesh.height = head
+	tip.translation = Vector3(0, length - head / 2.0, 0)
+	for part in [shaft, tip]:
+		part.material_override = mat
+		part.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(part)
+
+
+func _basis_y_along(direction):
+	# Basis whose +Y points along `direction` (cylinder meshes run along Y).
+	var y = direction.normalized()
+	var helper = Vector3(0, 0, 1) if abs(y.z) < 0.9 else Vector3(1, 0, 0)
+	var x = y.cross(helper).normalized()
+	var z = x.cross(y)
+	return Basis(x, y, z)

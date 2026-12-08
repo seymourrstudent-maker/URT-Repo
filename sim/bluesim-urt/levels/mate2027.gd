@@ -258,6 +258,11 @@ func _place_rov():
 	var tether = root.find_node("theter", true, false)
 	if tether:
 		tether.global_translate(delta)
+	# Start the free-fly "Chase view" camera beside the ROV, just under the
+	# surface and off its front-right, looking back at it.
+	var free_cam = root.find_node("playerCamera", true, false)
+	if free_cam:
+		free_cam.look_at_from_position(ROV_START + Vector3(2.2, -0.5, -1.6), ROV_START, Vector3.UP)
 	# The demo buoy in scene.tscn would sit inside the deck here; remove it.
 	for n in ["ConeTwistJoint", "pino", "boia"]:
 		var node = root.find_node(n, true, false)
