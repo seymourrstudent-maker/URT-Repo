@@ -45,6 +45,28 @@ If there is not SITL instance attached, these keys can be used to control the RO
 
  `sim_vehicle.py -j6 -L RATBeach -v ArduSub -f vectored_6dof JSON --out=udpout:0.0.0.0:14550`
 
+# MATE 2027 pool
+
+Pick **MATE 2027 Pool** in the menu. Built in `levels/mate2027.gd` from the
+2027 PIONEER manual:
+
+- Depth 5.18 m (World Championship pool), flat bottom (OPER-005), water at deck level (OPER-006).
+- Stand-in props with manual sizes and colors for Tasks 1.1, 1.3, 2.1, 2.2, 2.4 and 2.5;
+  items that start on the deck (crate, payload with AprilTag 36h11 id 0, SGANT, new panel,
+  seedlings, crab trap, tool) sit on the south deck. The ROV starts at the surface by the south wall.
+
+Assumptions (the manual doesn't say): 25 m x 15 m footprint and where each prop sits.
+The manual only fixes a few spacings (generator and red square within 1 m of the orange
+square, 8 m transect rope). Replace the layout when MATE publishes the prop building
+instructions or the PaleBlue 2027 simulator.
+
+Limits: props are static, no low-light mode (OPER-003) or filtration current (OPER-004) yet,
+and the vehicle is still the BlueROV2 Heavy model, not our chassis.
+
+Textures in `scenery/mate2027/` come from `tools/make_mate2027_textures.py`
+(`python tools/make_mate2027_textures.py`; needs Pillow and opencv-contrib-python).
+`seagrass_grid_answer.txt` holds the green-cell count for the grid sheet.
+
 # External Levels
 
 External levels can be loaded by placing a .pck file in the "levels" folder at the same level as the simulator executable (the folder is created at first run if it does not exist).
