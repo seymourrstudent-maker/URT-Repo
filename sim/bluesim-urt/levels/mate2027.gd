@@ -20,6 +20,10 @@ const POOL_X = 12.5                     # half length (assumed 25 m)
 const POOL_Z = 7.5                      # half width  (assumed 15 m)
 const DECK = SURFACE + 0.05             # water at deck level (OPER-006)
 const ROV_START = Vector3(0, SURFACE - 0.3, -6.3)
+# The 14.7 m tether trails off the ROV's side along -z. Turn the ROV and tether
+# together so the tether lies diagonally across the pool (ending near x 7, z 6)
+# instead of through the south wall; the ROV then faces west toward Tasks 1.1/1.3.
+const START_YAW_DEG = -150.0
 
 # Pipe radii (outside diameter / 2), meters.
 const P05 = 0.0107   # 1/2" PVC
@@ -246,14 +250,17 @@ func _place_rov():
 	if rov == null:
 		push_warning("mate2027: BlueRov not found, ROV left at origin")
 		return
-	var delta = ROV_START - rov.global_transform.origin
-	rov.global_transform.origin = ROV_START
+	# Move then turn the ROV and its tether as one piece about the start point,
+	# so the tether's joints keep their attachment points.
+	var old_origin = rov.global_transform.origin
+	var turn = Basis(Vector3.UP, deg2rad(START_YAW_DEG))
+	var move = Transform(turn, ROV_START - turn.xform(old_origin))
+	rov.global_transform = move * rov.global_transform
 	if "_initial_position" in rov:
-		rov._initial_position = ROV_START   # so R resets here
-	# The tether is built from the ROV's start point; move it along.
+		rov._initial_position = rov.translation   # so R resets here
 	var tether = root.find_node("theter", true, false)
 	if tether:
-		tether.global_translate(delta)
+		tether.global_transform = move * tether.global_transform
 	# The demo buoy in scene.tscn would sit inside the deck here; remove it.
 	for n in ["ConeTwistJoint", "pino", "boia"]:
 		var node = root.find_node(n, true, false)
